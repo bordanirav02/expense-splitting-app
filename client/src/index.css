@@ -1,0 +1,54 @@
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=DM+Mono:wght@400;500&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-bg: #F7F8FC;
+  --color-surface: #FFFFFF;
+  --color-surface-2: #F0F2F9;
+  --color-border: #E4E7F0;
+  --color-primary: #5B6AF5;
+  --color-primary-hover: #4A59E0;
+  --color-primary-light: #EEF0FE;
+  --color-green: #22C55E;
+  --color-red: #EF4444;
+  --color-amber: #F59E0B;
+  --color-text-1: #111827;
+  --color-text-2: #6B7280;
+  --color-text-3: #9CA3AF;
+}
+
+@layer base {
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background-color: var(--color-bg);
+    color: var(--color-text-1);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  h1, h2, h3, h4, h5, h6 { font-family: 'Sora', sans-serif; }
+  input, button, textarea, select { font-family: inherit; }
+}
+
+@layer components {
+  .card {
+    @apply bg-surface rounded-xl shadow-card border border-border;
+  }
+  .amount {
+    @apply font-mono font-medium;
+  }
+  .page-container {
+    @apply max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6;
+  }
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--color-text-3); }
+  /* Safe area for bottom nav */
+  .pb-safe { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
+}

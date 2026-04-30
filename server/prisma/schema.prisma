@@ -1,0 +1,85 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String   @id @default(uuid())
+  email         String   @unique
+  password      String
+  name          String
+  avatarUrl     String?
+  refreshToken  String?
+  createdAt     DateTime @default(now())
+  groups        GroupMember[]
+  expensesPaid  Expense[]
+  splitsOwed    ExpenseSplit[]
+  sentSettlements     Settlement[] @relation("FromUser")
+  receivedSettlements Settlement[] @relation("ToUser")
+  createdGroups Group[]
+}
+
+model Group {
+  id          String   @id @default(uuid())
+  name        String
+  description String?
+  createdBy   String
+  creator     User     @relation(fields: [createdBy], references: [id])
+  createdAt   DateTime @default(now())
+  members     GroupMember[]
+  expenses    Expense[]
+  settlements Settlement[]
+}
+
+model GroupMember {
+  groupId  String
+  userId   String
+  role     String   @default("member")
+  joinedAt DateTime @default(now())
+  group    Group    @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([groupId, userId])
+}
+
+model Expense {
+  id          String   @id @default(uuid())
+  groupId     String
+  paidBy      String
+  amount      Decimal
+  description String
+  category    String   @default("other")
+  splitType   String   @default("equal")
+  receiptUrl  String?
+  date        DateTime @default(now())
+  group       Group    @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  payer       User     @relation(fields: [paidBy], references: [id])
+  splits      ExpenseSplit[]
+}
+
+model ExpenseSplit {
+  expenseId  String
+  userId     String
+  amountOwed Decimal
+  isSettled  Boolean @default(false)
+  expense    Expense @relation(fields: [expenseId], references: [id], onDelete: Cascade)
+  user       User    @relation(fields: [userId], references: [id])
+
+  @@id([expenseId, userId])
+}
+
+model Settlement {
+  id         String   @id @default(uuid())
+  groupId    String
+  fromUserId String
+  toUserId   String
+  amount     Decimal
+  settledAt  DateTime @default(now())
+  group      Group    @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  fromUser   User     @relation("FromUser", fields: [fromUserId], references: [id])
+  toUser     User     @relation("ToUser", fields: [toUserId], references: [id])
+}
